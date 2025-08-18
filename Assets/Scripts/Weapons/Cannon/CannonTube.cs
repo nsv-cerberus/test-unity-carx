@@ -10,6 +10,7 @@ public class CannonTube : MonoBehaviour
     private Vector3 _weaponTargetPosition;
 
     public WeaponLevel WeaponLevel => _weaponLevel;
+    public CannonTubeParabola CannonTubeParabola => _cannonTubeParabola;
 
     private void Start()
     {

@@ -4,22 +4,23 @@ public abstract class ProjectileSpawner : Spawner
 {
     [SerializeField] private WeaponLevel _weaponLevel;
 
-    private void Start()
+    protected virtual void OnEnable()
     {
         _weaponLevel.Weapon.Shot += Shot;
     }
 
-    private void Update()
+    private void Shot()
+    {
+        var projectile = Spawn(_weaponLevel.Profile.ProjectilePrefab);
+        SetMovementToTarget(projectile);
+    }
+
+    protected virtual void SetMovementToTarget(WeaponProjectile projectile)
     {
         
     }
 
-    private void Shot()
-    {
-        Spawn(_weaponLevel.Profile.ProjectilePrefab);
-    }
-
-    private void OnDestroy()
+    protected virtual void OnDisable()
     {
         _weaponLevel.Weapon.Shot -= Shot;
     }

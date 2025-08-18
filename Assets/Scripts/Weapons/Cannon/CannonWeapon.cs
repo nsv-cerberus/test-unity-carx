@@ -1,1 +1,4 @@
-public class CannonWeapon : Weapon {}
+public class CannonWeapon : Weapon 
+{
+
+}

@@ -10,7 +10,7 @@ public class CannonWeaponTarget : WeaponTarget
         MoveToEnemyTarget();
     }
 
-    private void MoveToEnemyTarget()
+    protected override void MoveToEnemyTarget()
     {
         if (_enemyTarget == null) return;
 

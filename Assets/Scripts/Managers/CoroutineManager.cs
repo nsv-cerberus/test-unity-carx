@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -21,7 +20,7 @@ public class CoroutineManager : MonoBehaviour
 
     private IEnumerator HandleCoroutine(string key, IEnumerator coroutine)
     {
-        yield return StartCoroutine(coroutine);
+        yield return coroutine;
 
         if (_coroutines.ContainsKey(key))
         {
@@ -36,5 +35,15 @@ public class CoroutineManager : MonoBehaviour
             StopCoroutine(_coroutines[key]);
             _coroutines.Remove(key);
         }
+    }
+
+    private void OnDisable()
+    {
+        foreach (var coroutine in _coroutines.Values)
+        {
+            StopCoroutine(coroutine);
+        }
+
+        _coroutines.Clear();
     }
 }

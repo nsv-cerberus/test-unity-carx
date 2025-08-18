@@ -1,19 +1,12 @@
-using System;
 using UnityEngine;
+using Zenject;
 
-public abstract class PoolObject : MonoBehaviour, IDisposable
+public abstract class PoolObject : MonoBehaviour
 {
-    public event Action ReturnToObjectsPool;
+    [Inject] protected ObjectsPoolsManager _objectsPoolsManager;
 
-    private void Start()
+    public void KillYourSelf()
     {
-        ObjectsPoolsManager.Instance.CreateObjectsPool(gameObject.GetType(), this);
-    }
-
-    protected void OnReturnToObjectsPoll() => ReturnToObjectsPool?.Invoke();
-
-    public void Dispose()
-    {
-        // этот метод нужно вызвать тогда, когда выход со сцену будет и надо будет очистить список объектов в Пуле!
+        _objectsPoolsManager.AddPoolObject(this);
     }
 }

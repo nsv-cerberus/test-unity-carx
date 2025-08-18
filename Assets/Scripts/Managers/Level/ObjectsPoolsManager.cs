@@ -1,29 +1,26 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
+using Zenject;
 
-public class ObjectsPoolsManager : Singleton<ObjectsPoolsManager>
+public class ObjectsPoolsManager : IInitializable
 {
     private Dictionary<Type, ObjectsPool> _objectsPools = new Dictionary<Type, ObjectsPool>();
 
-    public void CreateObjectsPool(Type type, PoolObject poolObject)
-    {
-        if (!_objectsPools.ContainsKey(type))
-        {
-            AddObjectsPool(type, new ObjectsPool());
-        }
-    }
+    public void Initialize() {}
 
-    private void AddObjectsPool(Type type, ObjectsPool pool)
+    public void AddPoolObject(PoolObject poolObject)
     {
-        if (!_objectsPools.ContainsKey(type))
+        poolObject.gameObject.SetActive(false);
+
+        var type = poolObject.GetType();
+
+        if (!_objectsPools.TryGetValue(type, out ObjectsPool objectsPool))
         {
-            _objectsPools[type] = pool;
+            objectsPool = new ObjectsPool();
+            _objectsPools.Add(type, objectsPool);
         }
-        else
-        {
-            Debug.LogWarning($"ObjectsPool for type {type} already exists.");
-        }
+
+        objectsPool.Return(poolObject);
     }
 
     public PoolObject GetPoolObject(Type type)
@@ -35,4 +32,37 @@ public class ObjectsPoolsManager : Singleton<ObjectsPoolsManager>
 
         return null;
     }
+}
+
+public class ObjectsPool
+{
+    private Stack<PoolObject> _items;
+
+    public ObjectsPool()
+    {
+        _items = new Stack<PoolObject>();
+    }
+
+    public PoolObject GetPoolObject()
+    {
+        if (_items.Count > 0)
+        {
+            var item = _items.Pop();
+            item.gameObject.SetActive(true);
+            return item;
+        }
+        else
+        {
+            return null;
+        }
+    }
+
+    public void Return(PoolObject item)
+    {
+        item.gameObject.SetActive(false);
+        _items.Push(item);
+    }
+
+    public void Clear() => _items.Clear();
+    public int Count => _items.Count;
 }

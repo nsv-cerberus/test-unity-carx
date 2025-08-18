@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,7 +10,9 @@ public class CannonTubeParabola : MonoBehaviour
 
     private LineRenderer _lineRender;
     private List<Vector3> _parabola = new List<Vector3>();
+
     public List<Vector3> Parabola => _parabola;
+    public float ParabolaLength => _parabolaLength;
 
     private void Start()
     {

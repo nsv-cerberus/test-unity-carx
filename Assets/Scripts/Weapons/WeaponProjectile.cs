@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public abstract class WeaponProjectile : MonoBehaviour
+public abstract class WeaponProjectile : PoolObject
 {
     [SerializeField] protected ProjectileProfile _profile;
 

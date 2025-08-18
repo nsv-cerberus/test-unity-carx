@@ -1,44 +1,46 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Linq;
 using UnityEngine;
+using Zenject;
 
-[RequireComponent(typeof(CoroutineManager))]
 public class EnemySpawner : Spawner
 {
+    [Inject] private LevelStagesManager _levelStagesManager;
+    [Inject] private LevelGameplayManager _levelGameplayManager;
+    [Inject] private CoroutineManager _coroutineManager;
+
 	[SerializeField] private GameObject _pathTarget;
     [SerializeField] private int _currentLevelStageIndex = 0;
 
-    private CoroutineManager _coroutineManager;
-
-    private void Start()
+    private void Awake()
     {
-        _coroutineManager = GetComponent<CoroutineManager>();
-
-        LevelGameFlowManager.Instance.LaunchLevelStage += LaunchLevelStage;
+        _levelGameplayManager.LaunchLevelStage += LaunchLevelStage;
     }
 
     private void LaunchLevelStage(int indexLevelStage)
     {
-        var currentLevelStageIndex = LevelGameFlowManager.Instance.CurrentLevelStageIndex;
-        var profile = LevelStagesManager.Instance.GetCurrentLevelStage().GetEnemySpawnerByIndex(currentLevelStageIndex);
+        var currentLevelStageIndex = _levelGameplayManager.CurrentLevelStageIndex;
+        var profile = _levelStagesManager.GetCurrentLevelStage().GetEnemySpawnerByIndex(currentLevelStageIndex);
 
         profile.Enemies.ToList().ForEach(enemy => {
             for (int i = 0; i < enemy.EnemiesCount; i++)
             {
-                _coroutineManager.StartManagedCoroutine(enemy.name, SpawnEnemiesCoroutine(enemy.Prefab, enemy.SpawnDelay * i));
+                string coroutineKey = Guid.NewGuid().ToString();
+                _coroutineManager.StartManagedCoroutine(coroutineKey, SpawnEnemiesCoroutine(enemy.Prefab, enemy.SpawnDelay * i));
             }
         });
     }
 
     private IEnumerator SpawnEnemiesCoroutine(Enemy prefab, float seconds)
     {
-        yield return new WaitForSeconds(seconds);        
+        yield return new WaitForSeconds(seconds);
         var newEnemy = Spawn(prefab);
         newEnemy.SetPathTarget(_pathTarget);
     }
 
     private void OnDestroy()
     {
-        LevelGameFlowManager.Instance.LaunchLevelStage -= LaunchLevelStage;
+        _levelGameplayManager.LaunchLevelStage -= LaunchLevelStage;
     }
 }

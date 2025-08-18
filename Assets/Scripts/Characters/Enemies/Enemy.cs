@@ -3,10 +3,11 @@ using UnityEngine;
 public abstract class Enemy : PoolObject
 {
     [SerializeField] protected EnemyProfile _profile;
-    private PoolObject _poolObject;
-    private float _hp;
 
-    public GameObject PathTarget { get; private set; }
+    private float _hp;
+    private GameObject _pathTarget;
+
+    public GameObject PathTarget => _pathTarget;
 
     protected virtual void OnEnable()
     {
@@ -20,8 +21,8 @@ public abstract class Enemy : PoolObject
 
     public float Speed => _profile.Speed;
 
-    public void SetPathTarget(GameObject moveTarget) => PathTarget = moveTarget;
     private void SetHP(float hp) => _hp = hp;
+    public void SetPathTarget(GameObject moveTarget) => _pathTarget = moveTarget;
 
     private void MoveToTarget()
     {
@@ -33,7 +34,7 @@ public abstract class Enemy : PoolObject
 
         if (Vector3.Distance(transform.position, PathTarget.transform.position) <= _profile.ReachDistance)
         {
-            OnReturnToObjectsPoll();
+            KillYourSelf();
             return;
         }
 
@@ -50,7 +51,7 @@ public abstract class Enemy : PoolObject
         }
         else
         {
-            OnReturnToObjectsPoll();
+            KillYourSelf();
         }
     }
 }

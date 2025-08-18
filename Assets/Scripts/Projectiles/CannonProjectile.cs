@@ -1,19 +1,17 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class CannonProjectile : WeaponProjectile
 {
     [SerializeField] CannonTube _cannonTube;
 
     private List<Vector3> _path;
+    private float _length;
 
-    public void Launch(List<Vector3> path, Vector3 destination)
-    {
-        _path = path;
-
-        Launch();
-    }
+    public void SetPathParabola(List<Vector3> path) => _path = new List<Vector3>(path);
+    public void SetParabolaLength(float length) => _length = length;
 
     public override void Launch()
     {
@@ -28,27 +26,44 @@ public class CannonProjectile : WeaponProjectile
 
     private IEnumerator MoveAlongPath()
     {
-        float elapsedTime = 0f;
+        List<float> segmentLengths = new List<float>();
+        float totalPathLength = 0f;
+        for (int i = 0; i < _path.Count - 1; i++)
+        {
+            float segLen = Vector3.Distance(_path[i], _path[i + 1]);
+            segmentLengths.Add(segLen);
+            totalPathLength += segLen;
+        }
+
+        // 2. Скорость движения (юнитов в секунду) на участке до WeaponTarget
+        float speed = _length / _profile.Speed;
+
+        float distancePassed = 0f;
         int currentPointIndex = 0;
 
+        // 3. Движение по всей параболе
         while (currentPointIndex < _path.Count - 1)
         {
             Vector3 startPoint = _path[currentPointIndex];
             Vector3 endPoint = _path[currentPointIndex + 1];
+            float segmentDistance = segmentLengths[currentPointIndex];
 
-            float segmentDistance = Vector3.Distance(startPoint, endPoint);
-            float segmentDuration = segmentDistance / _profile.Speed;
+            // Определяем, этот сегмент до WeaponTarget или после
+            bool beforeTarget = (distancePassed < _length);
+
+            // Если сегмент полностью до WeaponTarget
+            float segmentDuration = segmentDistance / speed;
+            float elapsedTime = 0f;
 
             while (elapsedTime < segmentDuration)
             {
                 elapsedTime += Time.deltaTime;
-                float t = elapsedTime / segmentDuration;
-
+                float t = Mathf.Clamp01(elapsedTime / segmentDuration);
                 transform.position = Vector3.Lerp(startPoint, endPoint, t);
                 yield return null;
             }
 
-            elapsedTime = 0f;
+            distancePassed += segmentDistance;
             currentPointIndex++;
         }
 

@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class LevelStagesManager : Singleton<LevelStagesManager>
+public class LevelStagesManager : MonoBehaviour
 {
     [SerializeField] private List<LevelStageProfile> _levelStages = new List<LevelStageProfile>();
     private int _currentLevelStageIndex = 0;
-
-    // должен запустить таймер, который будет отсчитывать время до начала Stage - initialDelay
 
     public int LevelStagesCount => _levelStages.Count;
 
@@ -28,7 +26,6 @@ public class LevelStagesManager : Singleton<LevelStagesManager>
         if (++_currentLevelStageIndex >= _levelStages.Count)
         {
             Debug.Log("All stages completed. Finished Level!");
-            // тут должен быть Action, который оповестит всех подписавшихся о том, что Уровень пройден!
         }
     }
 }

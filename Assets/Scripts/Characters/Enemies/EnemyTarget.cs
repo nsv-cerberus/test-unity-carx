@@ -3,6 +3,7 @@ using UnityEngine;
 public class EnemyTarget : MonoBehaviour
 {
     [SerializeField] private Enemy _enemy;
+
     private Vector3 _lastPosition = Vector3.zero;
     private Vector3 _direction;
 
